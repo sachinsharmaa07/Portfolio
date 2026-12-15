@@ -201,7 +201,7 @@ header span {
   gap: 1px;
   background: #1a1b20ad;
 }
-.dock button {
+.dock a {
   padding: 14px 22px;
   border-radius: 28px;
   gap: 10px;
@@ -211,7 +211,7 @@ header span {
   width: 19px;
   height: 19px;
 }
-.dock button:hover {
+.dock a:hover {
   background: #ffffff20;
 }
 .spot {
@@ -528,7 +528,7 @@ header button {
     border-radius: 24px;
     justify-content: space-evenly;
   }
-  .dock button {
+  .dock a {
     flex-direction: column;
     font-size: 12px;
     padding: 8px 10px;
@@ -635,7 +635,7 @@ header button {
     bottom: 8px;
     padding: 2px;
   }
-  .dock button {
+  .dock a {
     padding: 9px 15px;
     font-size: 12px;
   }
@@ -1737,5 +1737,399 @@ header button {
     margin: 5vh auto;
     max-height: 90vh;
     overflow: auto;
+  }
+}
+html,
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+html {
+  scroll-padding-top: 1rem;
+}
+.firstPaint,
+.world.pending,
+.missing {
+  background:
+    linear-gradient(90deg, #061124ee, #0a16265c 65%),
+    url(/preview.webp) center/cover;
+  min-height: 100dvh;
+}
+.pending .scene {
+  opacity: 0;
+}
+.scene {
+  transition: opacity 0.4s;
+}
+.world.pending:before {
+  display: none;
+}
+.pending .intro {
+  text-shadow: 0 2px 16px #0009;
+}
+.loading {
+  inset: auto 0 17%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  gap: 10px;
+  pointer-events: none;
+  background: none;
+  z-index: 3;
+  font-size: 13px;
+}
+.loading:before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff59;
+  border-top-color: white;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.loadNote {
+  position: absolute;
+  bottom: 21%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #091121e6;
+  border-radius: 14px;
+  width: max-content;
+  max-width: 90vw;
+}
+.brand {
+  display: inline-block;
+  white-space: nowrap;
+}
+.noScript {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #091121;
+  padding: 1em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.missing {
+  display: grid;
+  align-items: center;
+  padding: 7vw;
+}
+.missing p {
+  color: #ebf2ff;
+}
+.missing nav,
+.siteFooter,
+.siteFooter nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+}
+.missing .brand {
+  margin-bottom: 8vh;
+}
+.siteFooter {
+  margin-top: 42px;
+  padding: 22px 0 0;
+  border-top: 1px solid #d6dbe1;
+  color: #38445b;
+  font-size: 13px;
+  justify-content: space-between;
+}
+.siteFooter a {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.mobileNav {
+  display: none;
+}
+.mobileSheet {
+  width: min(92vw, 380px);
+}
+.mobileSheet > div {
+  padding: 24px;
+}
+.mobileSheet nav {
+  display: grid;
+}
+.mobileSheet nav > * {
+  justify-content: flex-start;
+  padding: 13px 0;
+  border-top: 1px solid #ddd;
+}
+.mobileSheet .profiles {
+  display: flex;
+  justify-content: start;
+}
+.mobileSheet .profiles a {
+  color: #173964;
+}
+dialog,
+.body {
+  overscroll-behavior: contain;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.panel,
+.cv,
+.siteFooter,
+.links,
+.messages,
+.project,
+.titlebar strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel h1 {
+  padding-right: 32px;
+}
+.messages input,
+.messages textarea {
+  font-size: 16px;
+}
+.links {
+  gap: 10px;
+}
+.links a {
+  max-width: 100%;
+  word-break: break-word;
+}
+.links a svg {
+  flex: none;
+}
+.cvnav a,
+.download,
+.steps button,
+.switch button {
+  min-height: 40px;
+}
+:where(.panel, .cv) a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 700px), (max-height: 530px) {
+  .mobileNav {
+    display: flex;
+  }
+  .top button[aria-label="Bookshelf"] {
+    display: none;
+  }
+  .top .round {
+    flex-shrink: 0;
+  }
+  .dock {
+    max-width: 96vw;
+  }
+  .dock a {
+    min-width: 0;
+    padding: 9px 6px;
+  }
+  .cv,
+  .panel,
+  .panel:has(.messages) {
+    padding: 22px 18px 34px;
+  }
+  .cvnav {
+    gap: 9px;
+    justify-content: space-between;
+  }
+  .cvnav a:first-child {
+    margin: 0;
+  }
+  .panel h1,
+  .panel:has(.messages) > h1 {
+    font-size: clamp(34px, 10vw, 48px);
+  }
+  .close {
+    top: 14px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+  }
+  .links a {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .messages label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project > button {
+    font-size: 17px;
+  }
+  .siteFooter {
+    gap: 12px;
+  }
+  .siteFooter nav {
+    gap: 14px;
+  }
+  .apps {
+    max-width: 96vw;
+    gap: 6px;
+  }
+  .apps button {
+    width: min(14vw, 48px);
+    height: min(14vw, 48px);
+  }
+  .titlebar {
+    padding: 0 12px;
+    gap: 7px;
+  }
+  .titlebar .address {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+  }
+  .titlebar .address svg {
+    display: none;
+  }
+  .titlebar button {
+    min-width: 16px;
+    min-height: 16px;
+  }
+  .window .handle {
+    display: none;
+  }
+  .spotlight input {
+    min-width: 0;
+  }
+  .loading {
+    bottom: 23%;
+  }
+}
+@media (max-width: 380px) {
+  .top {
+    left: 3%;
+    right: 3%;
+    gap: 4px;
+  }
+  .top .view {
+    padding: 0 10px;
+  }
+  .top .wideView {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .guide {
+    font-size: 10px;
+    gap: 7px;
+  }
+  .guide button {
+    right: -22px;
+  }
+  .cvnav a {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .volumes {
+    gap: 2px;
+  }
+  .volumes span {
+    font-size: 14px;
+  }
+  .profileWidget > button {
+    gap: 5px;
+  }
+  .profileWidget div button {
+    font-size: 11px;
+  }
+  .workspace header {
+    gap: 4px;
+  }
+}
+@media (max-height: 530px) {
+  .dock {
+    display: none;
+  }
+  .loading {
+    bottom: 8%;
+  }
+  .guide,
+  .help {
+    display: none;
+  }
+  .viewControls {
+    bottom: 4%;
+  }
+  .files {
+    gap: 12px;
+    top: 48px;
+  }
+  .widgets {
+    top: 47px;
+  }
+  .apps {
+    padding: 5px;
+    bottom: 5px;
+  }
+  .apps button {
+    width: 36px;
+    height: 36px;
+  }
+  .window,
+  .window.max {
+    inset: 34px 0 56px !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  .lockUser img {
+    max-height: 100%;
+  }
+}
+@media (max-width: 700px), (max-height: 530px) {
+  .titlebar .maximize {
+    display: none;
+  }
+}
+.spotlight label {
+  white-space: nowrap;
+}
+.spotlight label input {
+  min-width: 0;
+}
+.intro a.view {
+  pointer-events: auto;
+}
+.cv,
+.panel {
+  color-scheme: light;
+}
+
+.firstPaint .intro .view {
+  padding: 12px 21px;
+}
+.firstPaint .intro {
+  pointer-events: auto;
+}
+.firstPaint .intro a {
+  pointer-events: auto;
+}
+@media (max-width: 360px) {
+  .dock a {
+    font-size: 11px;
+  }
+  .top .round {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (min-width: 701px) and (max-width: 940px) {
+  .dock a {
+    padding: 12px 16px;
   }
 }

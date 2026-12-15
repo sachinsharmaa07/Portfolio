@@ -183,10 +183,10 @@ function Spotlight({ dismiss }: { dismiss: () => void }) {
     >
       <div className="spotlight">
         <label>
-          <Search />
+          <Search /> Search apps
           <input
             aria-label="Search portfolio"
-            placeholder="Spotlight Search"
+            type="search"
             autoFocus
             value={query}
             onChange={(e) => {
@@ -352,7 +352,8 @@ export default function Desktop({ exit }: { exit: () => void }) {
                 onClick={() => toggle(w.type, "minimized")}
               />
               <button
-                aria-label="Maximize"
+                className="maximize"
+                aria-label={w.maximized ? "Restore" : "Maximize"}
                 onClick={() => toggle(w.type, "maximized")}
               />
               <strong>
@@ -370,7 +371,7 @@ export default function Desktop({ exit }: { exit: () => void }) {
                 </a>
               )}
             </div>
-            <div className="body">
+            <div className="body" key={w.type}>
               <Content section={w.type} />
             </div>
             <div

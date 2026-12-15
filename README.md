@@ -31,7 +31,7 @@ Import replaces only the sachin document in the portfolios collection. The API r
 
 ## Artwork and code
 
-The default room uses Joan Ramos Refusta’s Draco-compressed GLB meshes and KTX2 textures. Room.tsx loads the assets, adds the iMac, and interpolates between the orbit pose, desk and display. night.ts applies local lighting to the baked materials. The window uses a nighttime Manhattan photograph. The generated studio image provides the flat-mode fallback. Use the layers button to toggle the fallback.
+The default room uses Joan Ramos Refusta’s Draco-compressed GLB meshes and WebP light maps converted from KTX2 textures. Room.tsx loads the assets, adds the iMac, and interpolates between the orbit pose, desk and display. night.ts applies local lighting to the baked materials. The window uses a nighttime Manhattan photograph. The generated studio image provides the flat-mode fallback. Use the layers button to toggle the fallback.
 
 See public/licenses for asset and source attribution.
 
@@ -52,3 +52,7 @@ Confirm the résumé details, project links and graduation date. Test on physica
 Drag to orbit, Shift-drag or use two fingers to pan, and scroll or pinch to zoom. Arrow keys rotate, WASD pans, plus and minus zoom, and R restores the opening view. The eye toggle hides or restores the object markers. Select the chair, desk accessories or window to move closer. Only the iMac opens the desktop. Select Full room or press Escape to return to the wide shot. Inside the desktop use Command+K or Ctrl+K for Spotlight. Only the hologram in src/Extras.tsx uses the portrait. The Mac uses initials.
 
 The iMac lock screen uses the visitor’s local clock and opens the portfolio on click, tap or Enter. It is a visual interaction only and uses no credentials. The separate wall clock shows India Standard Time with seconds. The preview uses a local copy of Apple's Sonoma dark wallpaper in public/sonoma.webp. Confirm permission for public distribution or substitute a licensed wallpaper before deployment.
+
+## Search and deployment checks
+
+The build generates HTML for each route in routes.json and a custom 404 page. Set SITE_URL to the production origin when building for a custom domain. The default production origin is https://sachinsharmaa07.vercel.app and the build includes a sitemap. Run `npm run build` and `node --test site.test.js messaging.test.js` to check HTML metadata, internal links, API responses and mail handling. The message tests use provider mocks.

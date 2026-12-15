@@ -11,7 +11,7 @@ import { useMemo, useLayoutEffect, useRef } from "react";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
-import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+import { links } from "../resume.json";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { night, woven } from "./night";
@@ -32,25 +32,32 @@ const parts = [
   "itchio",
 ];
 const draco = new DRACOLoader().setDecoderPath(root);
+const modelsURL = parts.map((n) => root + n + ".glb");
+const lightMaps = [1, 2, 3].map((n) => root + "light" + n + ".webp");
+const configure = (loader: GLTFLoader) => loader.setDRACOLoader(draco);
+draco.setWorkerLimit(2).preload();
+useLoader.preload(GLTFLoader, modelsURL, configure);
+useLoader.preload(T.TextureLoader, lightMaps);
+for (const url of [
+  "/sonoma.webp",
+  "/studio-avatar.webp",
+  "/nyc.webp",
+  "/icons/messages.svg",
+  "/initials.svg",
+])
+  useLoader.preload(T.TextureLoader, url);
 const origin = new T.Vector3(0, 2.5, 0);
 const mac = new T.Vector3(1.64, 3.02, -4.06);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 type Props = { paused: boolean; go: (path: string) => void; ready: () => void };
 function Baked({ go }: Pick<Props, "go">) {
   const gl = useThree((s) => s.gl);
-  const models = useLoader(
-    GLTFLoader,
-    parts.map((n) => root + n + ".glb"),
-    (l) => l.setDRACOLoader(draco),
-  );
-  const textures = useLoader(
-    KTX2Loader,
-    [1, 2, 3].map((n) => root + "baked" + n + ".ktx2"),
-    (l) => l.setTranscoderPath(root).detectSupport(gl),
-  );
+  const models = useLoader(GLTFLoader, modelsURL, configure);
+  const textures = useLoader(T.TextureLoader, lightMaps);
   const room = useMemo(() => {
     const group = new T.Group();
     const materials = textures.map((texture) => {
+      texture.flipY = false;
       texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       texture.colorSpace = T.SRGBColorSpace;
       texture.needsUpdate = true;
@@ -102,13 +109,7 @@ function Baked({ go }: Pick<Props, "go">) {
         if (x > -0.99 && x < -0.26 && y > 1.15 && y < 1.96 && z < -3.25)
           return go("#desk");
         if (name === "linkedin" || name === "github")
-          window.open(
-            "https://" +
-              (name === "linkedin" ? "www.linkedin.com/in/" : "github.com/") +
-              "sachinsharmaa07",
-            "_blank",
-            "noopener",
-          );
+          window.open(links[name], "_blank", "noopener,noreferrer");
         if (name === "itchio") go("/contact");
         if (name === "arcadeMachine") go("/skills");
         if (name === "whiteboard") go("/projects");
@@ -326,14 +327,18 @@ function Camera({ ready }: Pick<Props, "ready">) {
     });
     orbit.target.copy(origin);
     cam.rotation.reorder("YXZ");
-    ready();
+    const nextFrame = requestAnimationFrame(ready);
     const interrupt = () => {
       destination.current = null;
     };
     orbit.addEventListener("start", interrupt);
     const world = gl.domElement.closest<HTMLElement>(".world")!;
     const wheel = (e: WheelEvent) => {
-      if (pose.progress || document.querySelector("dialog[open]")) return;
+      if (
+        pose.progress ||
+        document.querySelector("dialog[open], .inside, .moving")
+      )
+        return;
       e.preventDefault();
       e.stopPropagation();
       const delta =
@@ -365,7 +370,11 @@ function Camera({ ready }: Pick<Props, "ready">) {
     };
     world.addEventListener("wheel", wheel, { capture: true, passive: false });
     const command = (event: Event) => {
-      if (pose.progress || document.querySelector("dialog[open]")) return;
+      if (
+        pose.progress ||
+        document.querySelector("dialog[open], .inside, .moving")
+      )
+        return;
       const key =
         event instanceof KeyboardEvent
           ? event.key.toLowerCase()
@@ -461,6 +470,7 @@ function Camera({ ready }: Pick<Props, "ready">) {
     return () => {
       window.removeEventListener("studio-control", command);
       window.removeEventListener("keydown", command);
+      cancelAnimationFrame(nextFrame);
       world.removeEventListener("wheel", wheel, true);
       orbit.removeEventListener("start", interrupt);
       orbit.dispose();
@@ -568,18 +578,22 @@ function Camera({ ready }: Pick<Props, "ready">) {
         projected.copy(pin).project(cam);
         const x = ((1 + projected.x) * size.width) / 2,
           y = ((1 - projected.y) * size.height) / 2;
-        marker.hidden =
+        const hidden =
           x < 20 ||
           x > size.width - 20 ||
           y < 45 ||
           y > size.height - 65 ||
           projected.z > 1;
-        marker.style.transform =
+        if (marker.hidden !== hidden) marker.hidden = hidden;
+        if (hidden) return;
+        const transform =
           "translate3d(" +
           Math.round(x - 22) +
-          "px," +
+          "px, " +
           Math.round(y - 22) +
-          "px,0)";
+          "px, 0px)";
+        if (marker.style.transform !== transform)
+          marker.style.transform = transform;
       });
     last.current = p;
   });
@@ -590,7 +604,7 @@ export default function Room({ paused, go, ready }: Props) {
     <Canvas
       frameloop={paused ? "never" : "always"}
       camera={{ near: 0.02, far: 200, fov: 20, position: [-23, 17, 23] }}
-      dpr={[1, 2]}
+      dpr={[1, matchMedia("(pointer: coarse)").matches ? 1.35 : 1.75]}
       gl={{ alpha: true, antialias: true, toneMapping: T.NoToneMapping }}
     >
       <Baked go={go} />

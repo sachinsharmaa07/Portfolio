@@ -1,5 +1,6 @@
+import { updateMetadata } from "./metadata";
 import Messages from "./Messages";
-import { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { ArrowUpRight, Download, ArrowLeft, ChevronDown } from "lucide-react";
 import data from "../resume.json";
 export const Profile = createContext(data);
@@ -8,6 +9,10 @@ export function Links() {
   const { links } = useContext(Profile);
   return (
     <div className="links">
+      <a href={"mailto:" + data.contact.email}>{data.contact.email}</a>
+      <a href={"tel:" + data.contact.phone.replace(/\s/g, "")}>
+        {data.contact.phone}
+      </a>
       {Object.entries(links).map(([key, url]) => (
         <a key={key} href={url} target="_blank" rel="noreferrer">
           {key === "github" ? "GitHub" : "LinkedIn"} <ArrowUpRight size={16} />
@@ -24,6 +29,7 @@ export function Content({
   variant?: "sde" | "devops";
 }) {
   const cv = useContext(Profile);
+  const [feedback, report] = useState("");
   const [selected, set] = useState(variant);
   const role = cv.variants[selected];
   const [step, choose] = useState(0);
@@ -72,12 +78,14 @@ export function Content({
                 aria-pressed={selected === k}
                 onClick={() => {
                   set(k);
-                  if (location.pathname.startsWith("/cv"))
+                  if (location.pathname.startsWith("/cv")) {
                     history.replaceState(
                       null,
                       "",
                       k === "sde" ? "/cv" : "/cv/devops",
                     );
+                    updateMetadata();
+                  }
                 }}
               >
                 {k === "sde" ? "Full-stack" : "DevOps"}
@@ -91,9 +99,38 @@ export function Content({
             className="download"
             href={"/api/resume/" + selected + ".pdf"}
             download
+            onClick={async (e) => {
+              e.preventDefault();
+              const url = e.currentTarget.href;
+              report("Preparing your PDF…");
+              try {
+                const response = await fetch(url, {
+                  signal: AbortSignal.timeout(15000),
+                });
+                if (
+                  !response.ok ||
+                  !response.headers
+                    .get("content-type")
+                    ?.includes("application/pdf")
+                )
+                  throw Error();
+                const objectURL = URL.createObjectURL(await response.blob());
+                const a = document.createElement("a");
+                a.href = objectURL;
+                a.download = "Sachin-Kumar-" + selected + ".pdf";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(objectURL), 60000);
+                report("Your PDF is ready. Check your downloads.");
+              } catch {
+                report(
+                  "The PDF could not be downloaded. Please try again or contact me below.",
+                );
+              }
+            }}
           >
             <Download size={16} /> Download CV
           </a>
+          {feedback && <p role="status">{feedback}</p>}
         </>
       ) : (
         <h1>{section === "Contact" ? "Messages" : section}</h1>
@@ -195,6 +232,18 @@ export function Content({
           {all ? <h2>03 / Contact</h2> : <Messages />}
           <Links />
         </section>
+      )}
+      {(all || section === "Contact") && (
+        <footer className="siteFooter">
+          <span>
+            © {new Date().getFullYear()} {cv.name}
+          </span>
+          <nav aria-label="Footer">
+            <a href="/">Studio</a>
+            <a href="/projects">Projects</a>
+            <a href={all ? "/contact" : "/cv"}>{all ? "Contact" : "View CV"}</a>
+          </nav>
+        </footer>
       )}
     </article>
   );

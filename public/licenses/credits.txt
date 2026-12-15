@@ -1,10 +1,10 @@
-The meshes and KTX2 textures in public/joan, and portions of src/Room.tsx,
+The meshes and WebP light maps derived from KTX2 textures in public/joan, and portions of src/Room.tsx,
 come from https://github.com/jrefusta/joan-portfolio at
 d4e0c206f2e43552cf02fe7898fcc76a6d63b9d9 (MIT, see joan.txt).
 Baked.js, TopChair.js, Camera.js, Navigation.js, constants.js and Carpet.js
 were adapted for React Three Fiber loading, night lighting, a single iMac,
 custom camera interpolation, a woven rug and new portfolio links.
-Three.js Basis and Draco decoder files are distributed with their loaders.
+Three.js Draco decoder files are distributed with their loaders.
 
 src/Desktop.tsx adapts src/lib/stores/windowStore.ts and components/Window.svelte from
 https://github.com/ansxuman/macOS-Themed-Portfolio (Apache 2.0, see desktop.txt).

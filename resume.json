@@ -8,14 +8,26 @@
     "sde": {
       "title": "Software Engineer, Full-Stack + DevOps",
       "summary": "Final-year B.Tech CSE student at Lovely Professional University. I build full-stack applications with React and Node.js and deploy them on AWS.",
-      "projectOrder": ["nivaran", "akhada"],
-      "bulletOrder": ["application", "deployment"]
+      "projectOrder": [
+        "nivaran",
+        "akhada"
+      ],
+      "bulletOrder": [
+        "application",
+        "deployment"
+      ]
     },
     "devops": {
       "title": "DevOps and Cloud Engineer",
       "summary": "Final-year B.Tech CSE student at Lovely Professional University. I automate AWS infrastructure and deployments for containerized web applications using Terraform, Ansible and GitHub Actions.",
-      "projectOrder": ["nivaran", "akhada"],
-      "bulletOrder": ["deployment", "application"]
+      "projectOrder": [
+        "nivaran",
+        "akhada"
+      ],
+      "bulletOrder": [
+        "deployment",
+        "application"
+      ]
     }
   },
   "projects": {
@@ -64,7 +76,10 @@
     },
     {
       "school": "BSF Senior Secondary School, Jammu",
-      "results": ["Class XII · 79% (2022)", "Class X · 78% (2020)"]
+      "results": [
+        "Class XII · 79% (2022)",
+        "Class X · 78% (2020)"
+      ]
     }
   ],
   "training": [
@@ -82,5 +97,9 @@
   "achievements": [
     "Solved 200+ LeetCode problems",
     "LeetCode 50-Day Badge 2026"
-  ]
+  ],
+  "contact": {
+    "email": "studentgroup479@gmail.com",
+    "phone": "+91 6006607602"
+  }
 }

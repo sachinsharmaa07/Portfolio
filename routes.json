@@ -1,0 +1,42 @@
+{
+  "/": [
+    "Sachin Kumar | Full-Stack & DevOps Engineer",
+    "Explore Sachin Kumar’s interactive 3D studio, full-stack projects, AWS deployments and software engineering CV."
+  ],
+  "/about": [
+    "About Sachin Kumar | Education & Training",
+    "Learn about Sachin Kumar’s computer science studies at Lovely Professional University, cloud training and programming achievements."
+  ],
+  "/projects": [
+    "Software Projects | Sachin Kumar",
+    "Explore Nivaran and Akhada Analytics, two full-stack projects using React, Node.js, Docker and AWS. See how each application is deployed."
+  ],
+  "/skills": [
+    "Technical Skills | Sachin Kumar",
+    "Explore Sachin Kumar’s experience with React, Node.js, MongoDB, PostgreSQL, Terraform, automation and cloud infrastructure."
+  ],
+  "/books": [
+    "Engineering Bookshelf | Sachin Kumar",
+    "Browse Sachin Kumar’s reading list for C++, the MERN stack and system design, with notes on seven software engineering books."
+  ],
+  "/contact": [
+    "Contact Sachin Kumar | Software Engineering",
+    "Contact Sachin Kumar about software engineering opportunities, project questions and collaborations by email, phone or LinkedIn."
+  ],
+  "/desktop": [
+    "Interactive Desktop | Sachin Kumar",
+    "Open Sachin Kumar’s interactive desktop to explore projects, browse the CV, read about technical skills or get in touch."
+  ],
+  "/cv": [
+    "Full-Stack Software Engineer CV | Sachin Kumar",
+    "Read or download Sachin Kumar’s full-stack software engineering CV with projects, education and experience in React, Node.js and AWS."
+  ],
+  "/cv/devops": [
+    "DevOps & Cloud Engineer CV | Sachin Kumar",
+    "Read or download Sachin Kumar’s cloud and DevOps CV covering infrastructure automation, Docker deployments and CI/CD on AWS."
+  ],
+  "/404": [
+    "Page not found | Sachin Kumar",
+    "This page is unavailable. Return to Sachin Kumar’s studio, browse his projects or open his CV."
+  ]
+}

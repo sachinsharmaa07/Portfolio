@@ -11,6 +11,7 @@ const config = readConfig();
 import express from "express";
 import mongoose from "mongoose";
 import PDFDocument from "pdfkit";
+import routes from "./routes.json" with { type: "json" };
 import data from "./resume.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -100,6 +101,17 @@ app.get("/api/resume/:role.pdf", (req, res) => {
   doc.moveDown(0.25);
   for (const url of Object.values(cv.links))
     doc.fontSize(10).fillColor("#244b87").text(url, { link: url });
+  for (const [field, value] of Object.entries(data.contact)) {
+    doc
+      .fontSize(10)
+      .fillColor("#244b87")
+      .text(value, {
+        link:
+          field === "email"
+            ? "mailto:" + value
+            : "tel:" + value.replace(/\s/g, ""),
+      });
+  }
   heading("Profile");
   line(v.summary, 11);
   heading("Selected projects");
@@ -122,21 +134,15 @@ app.get("/api/resume/:role.pdf", (req, res) => {
   doc.end();
 });
 app.use("/api", (req, res) => res.sendStatus(404));
-app.use(express.static("dist"));
+app.use(express.static("dist", { redirect: false, index: false }));
 app.get(
-  [
-    "/",
-    "/about",
-    "/books",
-    "/skills",
-    "/projects",
-    "/contact",
-    "/desktop",
-    "/cv",
-    "/cv/devops",
-  ],
-  (req, res) => res.sendFile(resolve("dist/index.html")),
+  Object.keys(routes).filter((path) => path !== "/404"),
+  (req, res) => {
+    const key = req.path.replace(/\/$/, "");
+    res.sendFile(resolve("dist", key ? key.slice(1) + ".html" : "index.html"));
+  },
 );
+app.use((req, res) => res.status(404).sendFile(resolve("dist/404.html")));
 if (standalone)
   app.listen(process.env.PORT || 4100, process.env.HOST || "127.0.0.1", () =>
     console.log("Portfolio API ready", url ? "MongoDB" : "local snapshot"),

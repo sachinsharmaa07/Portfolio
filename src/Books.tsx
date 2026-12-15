@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 export const books = [
   {
     title: "A Tour of C++",
@@ -64,7 +64,11 @@ export default function Books() {
         0,
         Math.min(
           6,
-          Number(new URLSearchParams(location.search).get("book")) || 0,
+          Number(
+            new URLSearchParams(
+              typeof location === "undefined" ? "" : location.search,
+            ).get("book"),
+          ) || 0,
         ),
       ) | 0,
   );

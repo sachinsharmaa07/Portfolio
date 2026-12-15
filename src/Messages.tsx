@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { contact } from "../resume.json";
+import React, { useState, useEffect } from "react";
 import { ArrowUp, RefreshCw, Sparkles } from "lucide-react";
 const statusText: Record<string, string> = {
   accepted:
@@ -14,12 +15,17 @@ async function api(path: string, body?: object) {
     "/api/messages/" + path,
     body
       ? {
+          signal: AbortSignal.timeout(20000),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         }
-      : {},
+      : { signal: AbortSignal.timeout(15000) },
   );
+  if (!r.headers.get("content-type")?.includes("application/json"))
+    throw Error(
+      "The contact service is unavailable. Use the email link below.",
+    );
   const d = await r.json();
   if (!r.ok) throw Error(d.error || "Request unavailable.");
   return d;
@@ -74,7 +80,18 @@ export default function Messages() {
         setStatus(d.status);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request unavailable.");
+      if (e instanceof TypeError || e instanceof DOMException)
+        setError(
+          "Connection interrupted. Check your network or use the email link below.",
+        );
+      else setError(e instanceof Error ? e.message : "Request unavailable.");
+      if (
+        e instanceof Error &&
+        e.message.includes("Review your message again")
+      ) {
+        mark(false);
+        setReview(undefined);
+      }
     } finally {
       setBusy(false);
     }
@@ -103,12 +120,12 @@ export default function Messages() {
               maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              autoComplete="email"
               disabled={busy}
             />
           </label>
           <label>
-            Message
+            Message (12–2,000 characters)
             <textarea
               rows={4}
               minLength={12}
@@ -116,13 +133,12 @@ export default function Messages() {
               required
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Write a message…"
               disabled={busy}
             />
           </label>
           {enabled === false ? (
             <p role="status">
-              Email is currently offline. Please use LinkedIn below.
+              In-app sending is unavailable. You can email me directly.
             </p>
           ) : (
             <small>
@@ -130,15 +146,36 @@ export default function Messages() {
               wording. You decide what to send.
             </small>
           )}
-          <button disabled={!enabled || busy}>
-            <Sparkles size={16} />
-            {busy ? "Reviewing…" : "Review with Gemini"}
-          </button>
+          {enabled === false ? (
+            <a
+              className="download"
+              href={
+                "mailto:" +
+                contact.email +
+                "?body=" +
+                encodeURIComponent(message)
+              }
+            >
+              Open email app
+            </a>
+          ) : (
+            <button disabled={!enabled || busy}>
+              <Sparkles size={16} />
+              {busy
+                ? "Reviewing…"
+                : enabled === null
+                  ? "Checking availability…"
+                  : "Review with Gemini"}
+            </button>
+          )}
         </>
       )}
       {review && !status && (
         <>
-          <small>Reply to {email} · Review the wording before sending.</small>
+          <small role="status">
+            Review complete. Replies will go to {email}. Choose which version to
+            send.
+          </small>
           <div className="switch">
             {["refined", "original"].map((v) => (
               <button
@@ -185,6 +222,21 @@ export default function Messages() {
             {version === "original" ? message : review?.refined}
           </p>
           <p role="status">{statusText[status]}</p>
+          {!pending && (
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("");
+                setError("");
+                setReview(undefined);
+                setMessage("");
+                mark(false);
+                choose("refined");
+              }}
+            >
+              New message
+            </button>
+          )}
           {pending && (
             <button type="button" onClick={check}>
               <RefreshCw size={15} />

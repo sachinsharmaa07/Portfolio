@@ -17,6 +17,7 @@ import {
   UserRound,
   CodeXml,
   Mail,
+  Menu,
   MousePointer2,
   X,
   Plus,
@@ -24,6 +25,8 @@ import {
   BookOpen,
 } from "lucide-react";
 import { controls, StudioTools, SocialLinks, LiveTime } from "./StudioUI";
+import NotFound from "./NotFound";
+import { pages, updateMetadata } from "./metadata";
 import Books from "./Books";
 import gsap from "gsap";
 import { Content, Profile, type Section } from "./content";
@@ -91,11 +94,20 @@ const entries = [
   ["Contact", Mail, 1378, 720],
 ] as const;
 function Studio() {
+  const menu = useRef<HTMLDialogElement>(null);
+  const [notice, notify] = useState("");
+  const [startRoom, start] = useState(location.pathname === "/");
+  const [direct, setDirect] = useState(location.pathname === "/desktop");
   const [panel, show] = useState<Section | "Books">();
-  const [desktop, open] = useState(false),
+  const [desktop, open] = useState(direct),
     [moving, move] = useState(false);
   const [loaded, load] = useState(false);
-  const [flat, toggle] = useState(() => !window.WebGL2RenderingContext);
+  const [flat, toggle] = useState(
+    () =>
+      !window.WebGL2RenderingContext ||
+      !!(navigator as Navigator & { connection?: { saveData: boolean } })
+        .connection?.saveData,
+  );
   const pan = useRef(0),
     drag = useRef<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -124,6 +136,9 @@ function Studio() {
     draw();
     const sync = () => {
       const path = location.pathname;
+      menu.current?.close();
+      updateMetadata();
+      if (path === "/") start(true);
       show(
         path === "/books"
           ? "Books"
@@ -131,6 +146,15 @@ function Studio() {
       );
       const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (path === "/desktop") {
+        if (
+          !point.p &&
+          !document.querySelector(".real") &&
+          !document.querySelector(".flat")
+        ) {
+          setDirect(true);
+          open(true);
+          return;
+        }
         move(true);
         import("./Desktop");
         tl.play();
@@ -143,6 +167,9 @@ function Studio() {
           tl.pause(0);
           move(false);
         }
+      } else {
+        open(false);
+        setDirect(false);
       }
     };
     sync();
@@ -161,11 +188,16 @@ function Studio() {
   }
   function exit() {
     if (history.state?.studio) history.back();
-    else go("/");
+    else {
+      history.replaceState(null, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
   }
   useEffect(() => {
-    if (panel) dialog.current?.showModal();
-    else dialog.current?.close();
+    if (panel) {
+      dialog.current?.showModal();
+      dialog.current?.scrollTo(0, 0);
+    } else dialog.current?.close();
   }, [panel]);
   useEffect(() => {
     const onkey = (e: KeyboardEvent) => {
@@ -193,7 +225,7 @@ function Studio() {
       }
     >
       <div
-        className={"world " + (!flat && loaded ? "real" : "")}
+        className={"world " + (flat ? "flat" : loaded ? "real" : "pending")}
         onPointerDown={(e) => {
           if (
             (!flat && loaded) ||
@@ -211,25 +243,40 @@ function Studio() {
         inert={moving || desktop}
       >
         <div className="scene">
-          {!flat && (
+          {!flat && startRoom && (!direct || loaded) && (
             <Boundary
               fail={() => {
+                notify(
+                  "3D is unavailable. You can still explore the studio in flat view.",
+                );
                 toggle(true);
                 load(false);
               }}
             >
               <Suspense>
-                <Room paused={desktop} go={go} ready={() => load(true)} />
+                <Room
+                  paused={desktop || !!panel}
+                  go={go}
+                  ready={() => load(true)}
+                />
               </Suspense>
             </Boundary>
           )}
         </div>
-        {!flat && !loaded && (
-          <div className="loading" role="status">
-            Setting up the studio…
+        {notice && (
+          <div className="loadNote" role="alert">
+            {notice}
+            <button onClick={() => notify("")} aria-label="Dismiss">
+              <X size={16} />
+            </button>
           </div>
         )}
-        {!flat && loaded && (
+        {!flat && !loaded && !desktop && (
+          <div className="loading" role="status">
+            <span>Loading 3D studio</span>
+          </div>
+        )}
+        {!flat && (
           <div className="intro">
             <span>FULL-STACK &amp; DEVOPS</span>
             <h1>
@@ -277,17 +324,18 @@ function Studio() {
           <button className="wideView" onClick={() => controls("r")}>
             ‹ Full room
           </button>
-          <span className="brand">
+          <a className="brand" href="/" aria-label="Sachin Kumar home">
             S<i>K</i>
             <em>.</em>
-          </span>
+          </a>
           <div />
           <button
             className="round"
             title={flat ? "Enable 3D" : "Flat view"}
-            aria-label="Flat view"
+            aria-label={flat ? "Enable 3D" : "Flat view"}
             aria-pressed={flat}
             onClick={() => {
+              notify("");
               load(false);
               toggle(!flat);
             }}
@@ -303,25 +351,81 @@ function Studio() {
             <BookOpen />
           </button>
           <Sound />
+          <button
+            className="round mobileNav"
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            onClick={() => menu.current?.showModal()}
+          >
+            <Menu />
+          </button>
           <a className="view" href="/cv">
             View CV <ArrowUpRight size={18} />
           </a>
         </div>
-        <nav className="dock">
+        <nav className="dock" aria-label="Portfolio">
           {entries.map(([name, Icon]) => (
-            <button key={name} onClick={() => go("/" + name.toLowerCase())}>
+            <a
+              key={name}
+              href={"/" + name.toLowerCase()}
+              onClick={(e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                go("/" + name.toLowerCase());
+              }}
+            >
               <Icon />
               {name}
-            </button>
+            </a>
           ))}
         </nav>
       </div>
+      <dialog
+        className="mobileSheet"
+        ref={menu}
+        aria-label="Portfolio menu"
+        onClick={(e) => {
+          if (e.target === menu.current) menu.current.close();
+        }}
+      >
+        <div>
+          <button
+            className="close"
+            aria-label="Close menu"
+            onClick={() => menu.current?.close()}
+          >
+            <X />
+          </button>
+          <h2>Explore</h2>
+          <nav>
+            {[
+              ...entries,
+              ["Books", BookOpen] as const,
+              ["Desktop", MousePointer2] as const,
+            ].map(([name, Icon]) => (
+              <button key={name} onClick={() => go("/" + name.toLowerCase())}>
+                <Icon size={19} />
+                {name === "Desktop"
+                  ? "Open iMac"
+                  : name === "Books"
+                    ? "Bookshelf"
+                    : name}
+              </button>
+            ))}
+            <a href="/cv">
+              View CV <ArrowUpRight size={18} />
+            </a>
+          </nav>
+          <SocialLinks />
+        </div>
+      </dialog>
       {desktop && (
         <Suspense fallback={<div className="desktop" />}>
           <Desktop exit={exit} />
         </Suspense>
       )}
       <dialog
+        aria-label={panel}
         ref={dialog}
         onCancel={(e) => {
           e.preventDefault();
@@ -339,10 +443,19 @@ function Studio() {
     </main>
   );
 }
+if (location.pathname !== "/" && location.pathname.endsWith("/")) {
+  history.replaceState(
+    history.state,
+    "",
+    location.pathname.slice(0, -1) + location.search + location.hash,
+  );
+}
 function App() {
   const [profile, set] = useState(data);
   useEffect(() => {
-    fetch("/api/v1/portfolio")
+    updateMetadata();
+    if (!Object.hasOwn(pages, location.pathname)) return;
+    fetch("/api/v1/portfolio", { priority: "low" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.variants && d.projects) set(d);
@@ -351,7 +464,10 @@ function App() {
   }, []);
   return (
     <Profile.Provider value={profile}>
-      {location.pathname.startsWith("/cv") ? (
+      {!Object.hasOwn(pages, location.pathname) ||
+      location.pathname === "/404" ? (
+        <NotFound />
+      ) : location.pathname.startsWith("/cv") ? (
         <Content
           section="Safari"
           variant={location.pathname === "/cv/devops" ? "devops" : "sde"}
