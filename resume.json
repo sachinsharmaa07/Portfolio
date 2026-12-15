@@ -1,0 +1,86 @@
+{
+  "name": "Sachin Kumar",
+  "links": {
+    "github": "https://github.com/sachinsharmaa07",
+    "linkedin": "https://www.linkedin.com/in/sachinsharmaa07/"
+  },
+  "variants": {
+    "sde": {
+      "title": "Software Engineer, Full-Stack + DevOps",
+      "summary": "Final-year B.Tech CSE student at Lovely Professional University. I build full-stack applications with React and Node.js and deploy them on AWS.",
+      "projectOrder": ["nivaran", "akhada"],
+      "bulletOrder": ["application", "deployment"]
+    },
+    "devops": {
+      "title": "DevOps and Cloud Engineer",
+      "summary": "Final-year B.Tech CSE student at Lovely Professional University. I automate AWS infrastructure and deployments for containerized web applications using Terraform, Ansible and GitHub Actions.",
+      "projectOrder": ["nivaran", "akhada"],
+      "bulletOrder": ["deployment", "application"]
+    }
+  },
+  "projects": {
+    "nivaran": {
+      "name": "Nivaran (CivicPulse)",
+      "date": "2026-11",
+      "application": "Built a civic reporting platform where residents submit geotagged photos and municipal staff resolve issues. Added duplicate detection and email verification.",
+      "deployment": "Provisioned EC2 with Terraform and configured hosts with Ansible. A five-stage GitHub Actions pipeline deploys commit-tagged images to eight Docker Compose containers monitored by Nagios.",
+      "stack": [
+        "React",
+        "Node.js",
+        "PostgreSQL",
+        "MongoDB",
+        "Redis",
+        "AWS",
+        "Docker Compose",
+        "Terraform",
+        "Ansible",
+        "GitHub Actions",
+        "Nagios"
+      ]
+    },
+    "akhada": {
+      "name": "Akhada Analytics",
+      "date": "2026-02",
+      "application": "Built a fitness platform with workout and nutrition logs, muscle heatmaps and personal record detection. Added Google OAuth and rate limiting.",
+      "deployment": "Packaged the app with multi-stage Docker builds and deployed it behind Nginx on EC2 using GitHub Actions and health checks.",
+      "stack": [
+        "React",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Docker",
+        "Nginx",
+        "GitHub Actions",
+        "AWS"
+      ]
+    }
+  },
+  "education": [
+    {
+      "school": "Lovely Professional University, Punjab",
+      "program": "B.Tech, Computer Science and Engineering",
+      "start": "2023-08",
+      "cgpa": 8.2
+    },
+    {
+      "school": "BSF Senior Secondary School, Jammu",
+      "results": ["Class XII · 79% (2022)", "Class X · 78% (2020)"]
+    }
+  ],
+  "training": [
+    {
+      "name": "Cloud Computing",
+      "issuer": "NPTEL, IIT Kharagpur",
+      "date": "2025-04"
+    },
+    {
+      "name": "Data Structures summer training, Certificate of Merit",
+      "issuer": "Centre for Professional Enhancement",
+      "date": "2025-07"
+    }
+  ],
+  "achievements": [
+    "Solved 200+ LeetCode problems",
+    "LeetCode 50-Day Badge 2026"
+  ]
+}

@@ -1,0 +1,21 @@
+The meshes and KTX2 textures in public/joan, and portions of src/Room.tsx,
+come from https://github.com/jrefusta/joan-portfolio at
+d4e0c206f2e43552cf02fe7898fcc76a6d63b9d9 (MIT, see joan.txt).
+Baked.js, TopChair.js, Camera.js, Navigation.js, constants.js and Carpet.js
+were adapted for React Three Fiber loading, night lighting, a single iMac,
+custom camera interpolation, a woven rug and new portfolio links.
+Three.js Basis and Draco decoder files are distributed with their loaders.
+
+src/Desktop.tsx adapts src/lib/stores/windowStore.ts and components/Window.svelte from
+https://github.com/ansxuman/macOS-Themed-Portfolio (Apache 2.0, see desktop.txt).
+Safari and Terminal icons are from its src/lib/assets/icons folder.
+Changes include React and Zustand, touch input, bounds, restore behavior and new apps.
+
+The GitHub and LinkedIn icons use Font Awesome Free brand paths (see fontawesome.txt).
+The dark Sonoma wallpaper was converted from the local macOS Sonoma.heic file.
+Apple retains rights in its artwork. Review distribution rights before public deployment.
+
+Window image, Empire State Building from the Rockefeller Center at night by ChromeGames923
+https://commons.wikimedia.org/wiki/File:Empire_State_Building_from_the_Rockefeller_Center_at_night.jpg
+Resized, converted to WebP and color tinted in the scene. This image and its adaptations
+are licensed under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
